@@ -17,13 +17,13 @@ public class FileInfoParserTests
     [Test]
     public async Task ParseDirectory()
     {
-        _ = await Assert.That(FileInfoParser.ParseAll(Path.GetDirectoryName(typeof(FileInfoParserTests).Assembly.Location))).HasCount().GreaterThanOrEqualTo(2);
+        _ = await Assert.That(FileInfoParser.ParseAll(Path.GetDirectoryName(typeof(FileInfoParserTests).Assembly.Location))).Count().IsGreaterThanOrEqualTo(2);
     }
 
     [Test]
     public async Task ParsePattern()
     {
-        _ = await Assert.That(FileInfoParser.ParseAll(Path.Combine(Path.GetDirectoryName(typeof(FileInfoParserTests).Assembly.Location)!, "*.dll"))).HasCount().GreaterThanOrEqualTo(2);
+        _ = await Assert.That(FileInfoParser.ParseAll(Path.Combine(Path.GetDirectoryName(typeof(FileInfoParserTests).Assembly.Location)!, "*.dll"))).Count().IsGreaterThanOrEqualTo(2);
     }
 
     [Test]
@@ -49,14 +49,12 @@ public class FileInfoParserTests
     [Test]
     public async Task ExpandTilde()
     {
-        _ = await Assert.That(() => FileInfoParser.ExpandPath("~")).IsEqualTo(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+        _ = await Assert.That(() => FileInfoParser.ExpandPath("~")).IsEquivalentTo(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
     }
 
     [Test]
     public async Task ExpandHome()
     {
-        _ = await Assert.That(() => FileInfoParser.ExpandPath("%HOME%")).IsEqualTo(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+        _ = await Assert.That(() => FileInfoParser.ExpandPath("%HOME%")).IsEquivalentTo(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
     }
-
-
 }

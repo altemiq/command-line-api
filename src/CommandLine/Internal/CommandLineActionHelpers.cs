@@ -6,6 +6,8 @@
 
 namespace System.CommandLine.Internal;
 
+#pragma warning disable MA0182
+
 /// <summary>
 /// The <see cref="Invocation.CommandLineAction"/> helpers.
 /// </summary>

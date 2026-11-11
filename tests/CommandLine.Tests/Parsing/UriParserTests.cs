@@ -31,13 +31,13 @@ public class UriParserTests
     [Test]
     public async Task ParseFromDirectory()
     {
-        _ = await Assert.That(UriParser.ParseAll(Path.GetDirectoryName(typeof(UriParserTests).Assembly.Location))).HasCount().GreaterThanOrEqualTo(2);
+        _ = await Assert.That(UriParser.ParseAll(Path.GetDirectoryName(typeof(UriParserTests).Assembly.Location))).Count().IsGreaterThanOrEqualTo(2);
     }
 
     [Test]
     public async Task ParseFromGlob()
     {
-        _ = await Assert.That(UriParser.ParseAll(Path.Join(Path.GetDirectoryName(typeof(UriParserTests).Assembly.Location), "*.*"))).HasCount().GreaterThanOrEqualTo(2);
+        _ = await Assert.That(UriParser.ParseAll(Path.Join(Path.GetDirectoryName(typeof(UriParserTests).Assembly.Location), "*.*"))).Count().IsGreaterThanOrEqualTo(2);
     }
 
     [Test]

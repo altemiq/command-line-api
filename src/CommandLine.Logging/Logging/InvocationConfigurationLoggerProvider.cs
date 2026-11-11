@@ -29,7 +29,7 @@ internal sealed class InvocationConfigurationLoggerProvider(InvocationConfigurat
     /// <inheritdoc/>
     public ILogger CreateLogger(string categoryName) =>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP2_0_OR_GREATER || NET472_OR_GREATER
-        this.loggers.GetOrAdd(categoryName, static (_, values) => new InvocationConfigurationLogger(values.configuration, values.scopeProvider), (configuration, scopeProvider: this.externalScopeProvider));
+        this.loggers.GetOrAdd(categoryName, static (_, values) => new InvocationConfigurationLogger(values.Configuration, values.ScopeProvider), (Configuration: configuration, ScopeProvider: this.externalScopeProvider));
 #else
         this.loggers.GetOrAdd(categoryName, _ => new InvocationConfigurationLogger(configuration, this.externalScopeProvider));
 #endif

@@ -6,8 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="System.CommandLine" VersionOverride="2.0.0-rc.2.25502.107" />
-    <PackageReference Include="Microsoft.Extensions.FileSystemGlobbing" VersionOverride="2.1.0" />
+    <PackageReference Include="System.CommandLine" VersionOverride="3.0.0" />
+    <PackageReference Include="Microsoft.Extensions.FileSystemGlobbing" VersionOverride="3.0.0" />
   </ItemGroup>
 
   <ItemGroup>

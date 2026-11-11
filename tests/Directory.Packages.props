@@ -5,44 +5,57 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
 
+  <ItemGroup Label="Source Generators">
+    <PackageVersion Include="PolySharp" Version="1.17.0" />
+  </ItemGroup>
+
   <ItemGroup>
-    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.1.0" />
-    <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="2.0.1" />
-    <PackageVersion Include="NSubstitute" Version="5.3.0" />
-    <PackageVersion Include="Spectre.Console.Testing" Version="0.53.0" />
-    <PackageVersion Include="TUnit" Version="1.0.39" />
+    <PackageVersion Include="NSubstitute" Version="6.2.0" />
+    <PackageVersion Include="Spectre.Console.Testing" Version="0.57.2" />
+    <PackageVersion Include="TUnit" Version="1.83.0" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageVersion Include="Altemiq.Runtime" Version="1.2.1" />
+    <PackageVersion Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyModel" Version="10.0.15" />
+    <PackageVersion Include="NuGet.Configuration" Version="5.11.5" />
   </ItemGroup>
 
   <Choose>
+    <When Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
+       <ItemGroup>
+         <PackageVersion Update="Microsoft.Bcl.AsyncInterfaces" Version="11.0.0" />
+         <PackageVersion Include="Microsoft.Extensions.Configuration" Version="11.0.0" />
+         <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+         <PackageVersion Update="Microsoft.Extensions.DependencyModel" Version="11.0.0" />
+         <PackageVersion Include="Microsoft.Extensions.FileSystemGlobbing" Version="11.0.0" />
+         <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
+         <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.0" />
+        </ItemGroup>
+      </When>
     <When Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">
       <ItemGroup>
-        <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.0-rc.2.25502.107" />
-        <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0-rc.2.25502.107" />
-        <PackageVersion Include="Microsoft.Extensions.DependencyModel" Version="10.0.0-rc.2.25502.107" />
-        <PackageVersion Include="Microsoft.Extensions.FileSystemGlobbing" Version="10.0.0-rc.2.25502.107" />
-        <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.0-rc.2.25502.107" />
-        <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.0-rc.2.25502.107" />
+        <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.15" />
+        <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
+        <PackageVersion Include="Microsoft.Extensions.FileSystemGlobbing" Version="10.0.15" />
+        <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
+        <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.15" />
       </ItemGroup>
     </When>
     <When Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net9.0'))">
       <ItemGroup>
-        <PackageVersion Include="Microsoft.Extensions.Configuration" Version="9.0.10" />
-        <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="9.0.10" />
-        <PackageVersion Include="Microsoft.Extensions.DependencyModel" Version="9.0.10" />
-        <PackageVersion Include="Microsoft.Extensions.FileSystemGlobbing" Version="9.0.10" />
-        <PackageVersion Include="Microsoft.Extensions.Hosting" Version="9.0.10" />
-        <PackageVersion Include="Microsoft.Extensions.Logging" Version="9.0.10" />
+        <PackageVersion Include="Microsoft.Extensions.Configuration" Version="9.0.23" />
+        <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="9.0.23" />
+        <PackageVersion Include="Microsoft.Extensions.FileSystemGlobbing" Version="9.0.23" />
+        <PackageVersion Include="Microsoft.Extensions.Hosting" Version="9.0.23" />
+        <PackageVersion Include="Microsoft.Extensions.Logging" Version="9.0.23" />
       </ItemGroup>
     </When>
     <When Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
       <ItemGroup>
         <PackageVersion Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
         <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
-        <PackageVersion Include="Microsoft.Extensions.DependencyModel" Version="8.0.2" />
         <PackageVersion Include="Microsoft.Extensions.FileSystemGlobbing" Version="8.0.0" />
         <PackageVersion Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
         <PackageVersion Include="Microsoft.Extensions.Logging" Version="8.0.1" />
@@ -52,7 +65,6 @@
       <ItemGroup>
         <PackageVersion Include="Microsoft.Extensions.Configuration" Version="6.0.2" />
         <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="6.0.2" />
-        <PackageVersion Include="Microsoft.Extensions.DependencyModel" Version="6.0.2" />
         <PackageVersion Include="Microsoft.Extensions.FileSystemGlobbing" Version="6.0.0" />
         <PackageVersion Include="Microsoft.Extensions.Hosting" Version="6.0.1" />
         <PackageVersion Include="Microsoft.Extensions.Logging" Version="6.0.1" />
@@ -61,8 +73,6 @@
   </Choose>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
-    <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
     <PackageReference Include="TUnit" />
   </ItemGroup>
 

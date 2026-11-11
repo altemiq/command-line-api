@@ -4,6 +4,10 @@
       "commandName": "WSL2",
       "distributionName": ""
     },
+    "help": {
+      "commandName": "Project",
+      "commandLineArgs": "--help"
+    },
     "trace": {
       "commandName": "Project",
       "commandLineArgs": "--verbosity diagnostic",

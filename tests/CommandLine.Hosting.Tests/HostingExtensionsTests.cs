@@ -17,20 +17,18 @@ public partial class HostingExtensionsTests
     [Test]
     public async Task GetHost()
     {
-        const bool Value = true;
-
         Microsoft.Extensions.Hosting.IHost? host = default;
         RootCommand rootCommand = [];
         rootCommand.SetAction(parseResult => host = parseResult.GetHost());
 
-        _ = rootCommand.UseHost(configureHost: static (_, builder) => builder.ConfigureServices((_, services) => services.ConfigureInvocationLifetime(opts => opts.SuppressStatusMessages = Value)));
+        _ = rootCommand.UseHost(configureHost: static (_, builder) => builder.ConfigureServices((_, services) => services.ConfigureInvocationLifetime(opts => opts.SuppressStatusMessages = true)));
 
         _ = await rootCommand.Parse([]).InvokeAsync();
         _ = await Assert.That(host?.Services.GetService<Microsoft.Extensions.Hosting.IHostLifetime>())
             .IsTypeOf<InvocationLifetime>().And
             .Member(
                 static invocationLifetime => invocationLifetime.Options.SuppressStatusMessages,
-                static suppressStatusMessages => suppressStatusMessages.IsEqualTo(Value));
+                static suppressStatusMessages => suppressStatusMessages.IsTrue());
     }
 
     [Test]

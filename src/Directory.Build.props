@@ -7,7 +7,6 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
     <NeutralLanguage>en</NeutralLanguage>
-    <LangVersion>preview</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
 
     <!-- Nullable -->
@@ -21,6 +20,9 @@
     <!-- Generate strongly typed resources -->
     <GenerateStronglyTypedResources>true</GenerateStronglyTypedResources>
     <ResourceNamespace>$(RootNamespace)</ResourceNamespace>
+
+    <!-- Specify our own stylecop.json -->
+    <IncludeDefaultStyleCop>false</IncludeDefaultStyleCop>
   </PropertyGroup>
 
   <PropertyGroup Label="Build">
@@ -43,16 +45,13 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 
-  <PropertyGroup Label=".NET Analyzers">
-    <AnalysisLevel>preview</AnalysisLevel>
-  </PropertyGroup>
-
   <ItemGroup>
     <None Include="$(_ReadmeFile)" Pack="true" PackagePath="\" Condition=" '$(PackageReadmeFile)' != '' " />
   </ItemGroup>
 
-  <PropertyGroup Condition=" '$(MSBuildRuntimeType)' == 'Core' ">
-    <NoWarn>$(NoWarn);SA1642;SA1643</NoWarn>
-  </PropertyGroup>
+  <ItemGroup>
+    <!-- Add stylecop.json -->
+    <AdditionalFiles Include="$([MSBuild]::GetPathOfFileAbove('stylecop.json', '$(MSBuildThisFileDirectory)'))" Visible="false" />
+  </ItemGroup>
 
 </Project>

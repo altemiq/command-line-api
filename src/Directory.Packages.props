@@ -5,15 +5,15 @@
   </PropertyGroup>
 
   <ItemGroup Label="Source Generators">
-    <PackageVersion Include="PolySharp" Version="1.15.0" />
+    <PackageVersion Include="PolySharp" Version="1.17.0" />
   </ItemGroup>
 
   <ItemGroup Label="Analyzers">
-    <GlobalPackageReference Include="Altemiq.DotNet.CodingStandard" Version="1.0.135" />
+    <GlobalPackageReference Include="Altemiq.DotNet.CodingStandard" Version="1.0.467" />
   </ItemGroup>
 
   <ItemGroup Label="Build">
-    <GlobalPackageReference Include="Altemiq.SemanticVersioning.MSBuild" Version="2.1.9" />
+    <GlobalPackageReference Include="Altemiq.SemanticVersioning.MSBuild" Version="10.0.9" />
   </ItemGroup>
 
 </Project>

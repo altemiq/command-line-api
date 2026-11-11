@@ -60,6 +60,7 @@ root.SetAction(parseResult =>
 
 root
 #if NET8_0_OR_GREATER
+    .AddFiglet("sample", ConsoleColor.Green)
     .UseApplicationHost((parseResult, builder) =>
     {
         if (parseResult is { InvocationConfiguration: { } configuration })
