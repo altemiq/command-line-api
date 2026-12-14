@@ -29,6 +29,29 @@ public class LoggingExtensionsTests
     }
 
     [Test]
+    public async Task GetLoggerFactory()
+    {
+        RootCommand configuration = [];
+        
+        ILoggerFactory? factory = null;
+        configuration.SetAction(parseResult =>
+        {
+            factory = parseResult.GetLoggerFactory();
+        });
+
+        _ = configuration.AddLogging((parseResult, builder) =>
+        {
+            if (parseResult?.InvocationConfiguration is { } invocationConfiguration)
+            {
+                _ = builder.AddCommandLineConfiguration(invocationConfiguration);
+            }
+        });
+
+        await configuration.Parse(string.Empty).InvokeAsync();
+        _ = await Assert.That(factory).IsNotNull();
+    }
+
+    [Test]
     public async Task GetLoggerFromSubCommand()
     {
         const string CommandName = "command";

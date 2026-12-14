@@ -19,6 +19,21 @@ public static class LoggingExtensions
     /// </summary>
     /// <typeparam name="T">The type of configuration.</typeparam>
     /// <param name="rootCommand">The configuration.</param>
+    /// <returns>The input configuration.</returns>
+    public static T AddLogging<T>(this T rootCommand)
+        where T : RootCommand => rootCommand.AddLogging(static (parseResult, builder) =>
+        {
+            if (parseResult is { InvocationConfiguration: { } configuration })
+            {
+                builder.AddCommandLineConfiguration(configuration);
+            }
+        });
+
+    /// <summary>
+    /// Adds logging to the <see cref="RootCommand"/> instance.
+    /// </summary>
+    /// <typeparam name="T">The type of configuration.</typeparam>
+    /// <param name="rootCommand">The configuration.</param>
     /// <param name="configure">The action to configure the builder.</param>
     /// <returns>The input configuration.</returns>
     public static T AddLogging<T>(this T rootCommand, Action<ILoggingBuilder> configure)

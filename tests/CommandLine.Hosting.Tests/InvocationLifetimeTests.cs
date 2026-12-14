@@ -18,7 +18,11 @@ public class InvocationLifetimeTests
         RootCommand command = [];
         command.SetAction(async (_, cancellationToken) =>
         {
+#if NETFRAMEWORK
+            cancellationTokenSource.Cancel();
+#else
             await cancellationTokenSource.CancelAsync();
+#endif
 
             // wait for the cancellation token source to be cancelled.
             while (!cancellationToken.IsCancellationRequested)

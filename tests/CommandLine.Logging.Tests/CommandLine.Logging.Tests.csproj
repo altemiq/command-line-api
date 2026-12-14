@@ -12,5 +12,4 @@
     <ProjectReference Include="..\..\src\CommandLine.Logging\CommandLine.Logging.csproj" />
   </ItemGroup>
 
-
 </Project>
