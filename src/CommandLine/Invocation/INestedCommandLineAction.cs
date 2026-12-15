@@ -14,5 +14,12 @@ public interface INestedCommandLineAction
     /// <summary>
     /// Gets the action.
     /// </summary>
-    CommandLineAction Action { get; }
+    CommandLineAction? Action { get; }
+
+    /// <summary>
+    /// Nests the command-line <paramref name="action"/>.
+    /// </summary>
+    /// <param name="action">The action to wrap.</param>
+    /// <returns>Either the nested <paramref name="action"/>; or <paramref name="action"/> if it cannot be wrapped.</returns>
+    CommandLineAction? Nest(CommandLineAction? action);
 }

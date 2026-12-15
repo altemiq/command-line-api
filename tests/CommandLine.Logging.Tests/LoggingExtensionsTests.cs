@@ -23,7 +23,7 @@ public class LoggingExtensionsTests
                 _ = builder.AddCommandLineConfiguration(invocationConfiguration);
             }
         });
-
+        
         ParseResult parseResult = configuration.Parse(string.Empty);
         _ = await Assert.That(parseResult.CreateLogger("Test")).IsNotNull();
     }
@@ -45,6 +45,29 @@ public class LoggingExtensionsTests
             {
                 _ = builder.AddCommandLineConfiguration(invocationConfiguration);
             }
+        });
+
+        await configuration.Parse(string.Empty).InvokeAsync();
+        _ = await Assert.That(factory).IsNotNull();
+    }
+
+    [Test]
+    public async Task GetLoggerFactoryWhenActionIsSetAfterAddLogging()
+    {
+        RootCommand configuration = [];
+
+        configuration.AddLogging((parseResult, builder) =>
+        {
+            if (parseResult?.InvocationConfiguration is { } invocationConfiguration)
+            {
+                _ = builder.AddCommandLineConfiguration(invocationConfiguration);
+            }
+        });
+
+        ILoggerFactory? factory = null;
+        configuration.SetAction(parseResult =>
+        {
+            factory = parseResult.GetLoggerFactory();
         });
 
         await configuration.Parse(string.Empty).InvokeAsync();

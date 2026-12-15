@@ -170,12 +170,5 @@ public static partial class HostingExtensions
     /// <returns>The service provider.</returns>
     public static IServiceProvider? GetServices(this Command command) => Invocation.InstanceCommandLineAction.GetInstance<Microsoft.Extensions.Hosting.IHost>(command)?.GetServices();
 
-    /// <summary>
-    /// Gets the service provider from the action.
-    /// </summary>
-    /// <param name="action">The action.</param>
-    /// <returns>The service provider.</returns>
-    public static IServiceProvider? GetServices(this Invocation.CommandLineAction action) => Invocation.InstanceCommandLineAction.GetInstance<Microsoft.Extensions.Hosting.IHost>(action)?.GetServices();
-
     private static IServiceProvider GetServices(this Microsoft.Extensions.Hosting.IHost host) => host.Services;
 }

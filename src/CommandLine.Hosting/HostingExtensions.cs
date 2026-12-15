@@ -133,11 +133,4 @@ public static partial class HostingExtensions
     /// <param name="command">The command.</param>
     /// <returns>The host.</returns>
     public static Microsoft.Extensions.Hosting.IHost? GetHost(this Command command) => Invocation.InstanceCommandLineAction.GetInstance<Microsoft.Extensions.Hosting.IHost>(command);
-
-    /// <summary>
-    /// Gets the host from the action.
-    /// </summary>
-    /// <param name="action">The action.</param>
-    /// <returns>The host.</returns>
-    public static Microsoft.Extensions.Hosting.IHost? GetHost(this Invocation.CommandLineAction action) => Invocation.InstanceCommandLineAction.GetInstance<Microsoft.Extensions.Hosting.IHost>(action);
 }

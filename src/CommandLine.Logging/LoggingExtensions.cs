@@ -99,10 +99,10 @@ public static class LoggingExtensions
                 {
                     var configurer = new Configurer();
                     configurer.Add(configure);
-                    Invocation.InstanceCommandLineAction.SetActions(input, Create);
+                    Invocation.InstanceCommandLineAction.RegisterInstance(input, Create);
                     return configurer;
 
-                    ILoggerFactory Create(ParseResult parseResult)
+                    ILoggerFactory? Create(ParseResult? parseResult)
                     {
                         return CreateWithCommand(input, parseResult);
                     }
@@ -120,10 +120,10 @@ public static class LoggingExtensions
                 {
                     var configurer = new Configurer();
                     configurer.Add(configure);
-                    Invocation.InstanceCommandLineAction.SetActions(input, Create);
+                    Invocation.InstanceCommandLineAction.RegisterInstance(input, Create);
                     return configurer;
 
-                    ILoggerFactory Create(ParseResult parseResult)
+                    ILoggerFactory? Create(ParseResult? parseResult)
                     {
                         return CreateWithCommand(input, parseResult);
                     }

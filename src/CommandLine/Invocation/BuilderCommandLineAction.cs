@@ -33,7 +33,7 @@ public static class BuilderCommandLineAction
     /// <param name="createBuilder">The function to create the builder.</param>
     /// <param name="buildInstance">The build the instance.</param>
     /// <param name="configure">The action to configure the builder.</param>
-    public static void SetActions<TBuilder, TInstance>(Command command, Func<ParseResult?, TBuilder> createBuilder, Func<TBuilder, TInstance> buildInstance, Action<ParseResult?, TBuilder> configure) => SetActions(command, createBuilder, buildInstance, configure, create => InstanceCommandLineAction.SetActions(command, create));
+    public static void SetActions<TBuilder, TInstance>(Command command, Func<ParseResult?, TBuilder> createBuilder, Func<TBuilder, TInstance> buildInstance, Action<ParseResult?, TBuilder> configure) => SetActions(command, createBuilder, buildInstance, configure, create => InstanceCommandLineAction.RegisterInstance(command, create));
 
     /// <summary>
     /// Sets the actions.
@@ -46,7 +46,31 @@ public static class BuilderCommandLineAction
     /// <param name="configure">The action to configure the builder.</param>
     /// <param name="beforeInvoke">The action to call before invoking the nested action.</param>
     /// <param name="afterInvoke">The action to call after invoking the nested action.</param>
-    public static void SetActions<TBuilder, TInstance>(Command command, Func<ParseResult?, TBuilder> createBuilder, Func<TBuilder, TInstance> buildInstance, Action<ParseResult?, TBuilder> configure, Action<ParseResult, TInstance> beforeInvoke, Action<ParseResult, TInstance> afterInvoke) => SetActions(command, createBuilder, buildInstance, configure, create => InstanceCommandLineAction.SetActions(command, create, beforeInvoke, afterInvoke));
+    public static void SetActions<TBuilder, TInstance>(Command command, Func<ParseResult?, TBuilder> createBuilder, Func<TBuilder, TInstance> buildInstance, Action<ParseResult?, TBuilder> configure, Action<ParseResult, TInstance> beforeInvoke, Action<ParseResult, TInstance> afterInvoke) => SetActions(command, createBuilder, buildInstance, configure, create =>
+    {
+        InstanceCommandLineAction.RegisterInstance(command, create);
+        SetActions(command, beforeInvoke, afterInvoke);
+
+        static void SetActions(Command command, Action<ParseResult, TInstance> beforeInvoke, Action<ParseResult, TInstance> afterInvoke)
+        {
+            command.Action = new NestedSynchronousCommandLineAction(command.Action, CreateAction(beforeInvoke), CreateAction(afterInvoke));
+
+            foreach (var subCommand in command.Children.OfType<Command>())
+            {
+                SetActions(subCommand, beforeInvoke, afterInvoke);
+            }
+
+            static Action<ParseResult> CreateAction(Action<ParseResult, TInstance> action)
+            {
+                return (parseResult) => InvokeAction(parseResult, action);
+
+                static void InvokeAction(ParseResult parseResult, Action<ParseResult, TInstance> action)
+                {
+                    action(parseResult, InstanceCommandLineAction.GetInstance<TInstance>(parseResult)!);
+                }
+            }
+        }
+    });
 
     /// <summary>
     /// Sets the actions.
@@ -59,7 +83,31 @@ public static class BuilderCommandLineAction
     /// <param name="configure">The action to configure the builder.</param>
     /// <param name="beforeInvoke">The action to call before invoking the nested action.</param>
     /// <param name="afterInvoke">The action to call after invoking the nested action.</param>
-    public static void SetActions<TBuilder, TInstance>(Command command, Func<ParseResult?, TBuilder> createBuilder, Func<TBuilder, TInstance> buildInstance, Action<ParseResult?, TBuilder> configure, Func<ParseResult, TInstance, CancellationToken, Task> beforeInvoke, Func<ParseResult, TInstance, CancellationToken, Task> afterInvoke) => SetActions(command, createBuilder, buildInstance, configure, create => InstanceCommandLineAction.SetActions(command, create, beforeInvoke, afterInvoke));
+    public static void SetActions<TBuilder, TInstance>(Command command, Func<ParseResult?, TBuilder> createBuilder, Func<TBuilder, TInstance> buildInstance, Action<ParseResult?, TBuilder> configure, Func<ParseResult, TInstance, CancellationToken, Task> beforeInvoke, Func<ParseResult, TInstance, CancellationToken, Task> afterInvoke) => SetActions(command, createBuilder, buildInstance, configure, create =>
+    {
+        InstanceCommandLineAction.RegisterInstance(command, create);
+        SetActions(command, beforeInvoke, afterInvoke);
+
+        static void SetActions(Command command, Func<ParseResult, TInstance, CancellationToken, Task> beforeInvoke, Func<ParseResult, TInstance, CancellationToken, Task> afterInvoke)
+        {
+            command.Action = new NestedAsynchronousCommandLineAction(command.Action, CreateAction(beforeInvoke), CreateAction(afterInvoke));
+
+            foreach (var subCommand in command.Children.OfType<Command>())
+            {
+                SetActions(subCommand, beforeInvoke, afterInvoke);
+            }
+
+            static Func<ParseResult, CancellationToken, Task> CreateAction(Func<ParseResult, TInstance, CancellationToken, Task> func)
+            {
+                return (parseResult, cancellationToken) => InvokeAction(parseResult, cancellationToken, func);
+
+                static Task InvokeAction(ParseResult parseResult, CancellationToken cancellationToken, Func<ParseResult, TInstance, CancellationToken, Task> func)
+                {
+                    return func(parseResult, InstanceCommandLineAction.GetInstance<TInstance>(parseResult)!, cancellationToken);
+                }
+            }
+        }
+    });
 
     private static void SetActions<TBuilder, TInstance>(Command command, Func<ParseResult?, TBuilder> createBuilder, Func<TBuilder, TInstance> buildInstance, Action<ParseResult?, TBuilder> configure, Action<Func<ParseResult?, TInstance>> setAction)
     {

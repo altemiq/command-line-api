@@ -4,8 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using TUnit.Assertions.Core;
-
 namespace System.CommandLine.Hosting;
 
 using Microsoft.Extensions.Configuration;
@@ -120,10 +118,9 @@ public partial class HostingExtensionsTests
         {
             DefaultValueFactory = argumentResult =>
             {
-                Command? command = argumentResult.GetCommand();
-                if (command?.Action is { } action)
+                if (argumentResult.GetCommand() is { } command)
                 {
-                    config = action.GetConfiguration();
+                    config = command.GetConfiguration();
                 }
 
                 return string.Empty;

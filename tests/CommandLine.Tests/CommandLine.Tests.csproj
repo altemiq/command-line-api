@@ -2,10 +2,14 @@
 
   <PropertyGroup>
     <TargetFrameworks>net11.0;net10.0;net9.0;net8.0</TargetFrameworks>
+    <InterceptorsNamespaces>$(InterceptorsNamespaces);GeneratedInterceptors</InterceptorsNamespaces>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\CommandLine\CommandLine.csproj" />
+    <ProjectReference Include="..\..\src\CommandLine.Interceptor.Generator\CommandLine.Interceptor.Generator.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>

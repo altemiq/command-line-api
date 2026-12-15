@@ -55,11 +55,4 @@ public static class ServicesExtensions
     /// <param name="command">The command.</param>
     /// <returns>The service provider.</returns>
     public static IServiceProvider? GetServices(this Command command) => Invocation.InstanceCommandLineAction.GetInstance<IServiceProvider>(command);
-
-    /// <summary>
-    /// Gets the service provider from the action.
-    /// </summary>
-    /// <param name="action">The action.</param>
-    /// <returns>The service provider.</returns>
-    public static IServiceProvider? GetServices(this Invocation.CommandLineAction action) => Invocation.InstanceCommandLineAction.GetInstance<IServiceProvider>(action);
 }

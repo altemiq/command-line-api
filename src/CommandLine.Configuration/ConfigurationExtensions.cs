@@ -115,11 +115,4 @@ public static class ConfigurationExtensions
     /// <param name="command">The command.</param>
     /// <returns>The configuration.</returns>
     public static IConfiguration? GetConfiguration(this Command command) => Invocation.InstanceCommandLineAction.GetInstance<IConfiguration>(command);
-
-    /// <summary>
-    /// Gets the configuration from the action.
-    /// </summary>
-    /// <param name="action">The action.</param>
-    /// <returns>The configuration.</returns>
-    public static IConfiguration? GetConfiguration(this Invocation.CommandLineAction action) => Invocation.InstanceCommandLineAction.GetInstance<IConfiguration>(action);
 }

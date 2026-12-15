@@ -172,12 +172,5 @@ public static partial class HostingExtensions
     /// <returns>The configuration.</returns>
     public static Microsoft.Extensions.Configuration.IConfiguration? GetConfiguration(this Command command) => Invocation.InstanceCommandLineAction.GetInstance<Microsoft.Extensions.Hosting.IHost>(command)?.GetConfiguration();
 
-    /// <summary>
-    /// Gets the configuration from the action.
-    /// </summary>
-    /// <param name="action">The action.</param>
-    /// <returns>The configuration.</returns>
-    public static Microsoft.Extensions.Configuration.IConfiguration? GetConfiguration(this Invocation.CommandLineAction action) => Invocation.InstanceCommandLineAction.GetInstance<Microsoft.Extensions.Hosting.IHost>(action)?.GetConfiguration();
-
     private static Microsoft.Extensions.Configuration.IConfiguration? GetConfiguration(this Microsoft.Extensions.Hosting.IHost host) => (Microsoft.Extensions.Configuration.IConfiguration?)host.Services.GetService(typeof(Microsoft.Extensions.Configuration.IConfiguration));
 }

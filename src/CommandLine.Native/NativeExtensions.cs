@@ -42,6 +42,8 @@ public static class NativeExtensions
             }
         }
 
+        private static void BeforeInvoke(ParseResult? parseResult) => BeforeInvoke();
+
         private static void BeforeInvoke()
         {
             if (Altemiq.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeNativeDirectory() is { } nativeDirectory)
@@ -52,20 +54,23 @@ public static class NativeExtensions
             Altemiq.Runtime.Resolve.RuntimeAssemblies();
         }
 
+        private static void AfterInvoke(ParseResult? parseResult) => AfterInvoke();
+
         private static void AfterInvoke() => Altemiq.Runtime.Resolve.Remove();
 
-        private sealed class NativeNestedAsynchronousAction(Invocation.AsynchronousCommandLineAction actualAction) : Invocation.NestedAsynchronousCommandLineAction(actualAction, (_, cancellationToken) => Task.Run(BeforeInvoke, cancellationToken), (_, cancellationToken) => Task.Run(AfterInvoke, cancellationToken));
-
-        private sealed class NativeNestedSynchronousAction(Invocation.SynchronousCommandLineAction actualAction) : Invocation.NestedSynchronousCommandLineAction(actualAction, _ => BeforeInvoke(), _ => AfterInvoke());
-
-        private sealed class NativeSynchronousAction : Invocation.SynchronousCommandLineAction
+        private sealed class NativeNestedAsynchronousAction(Invocation.CommandLineAction? actualAction) : Invocation.NestedAsynchronousCommandLineAction(actualAction, Wrap(BeforeInvoke), Wrap(AfterInvoke))
         {
-            public override int Invoke(ParseResult parseResult)
-            {
-                BeforeInvoke();
-                AfterInvoke();
-                return 0;
-            }
+            protected override Invocation.CommandLineAction? NestCore(Invocation.CommandLineAction? action) => new NativeNestedAsynchronousAction(action);
+        }
+
+        private sealed class NativeNestedSynchronousAction(Invocation.CommandLineAction? actualAction) : Invocation.NestedSynchronousCommandLineAction(actualAction, BeforeInvoke, AfterInvoke)
+        {
+            protected override Invocation.CommandLineAction? NestCore(Invocation.CommandLineAction? action) => new NativeNestedSynchronousAction(action);
+        }
+
+        private sealed class NativeSynchronousAction() : Invocation.NestedSynchronousCommandLineAction(null, BeforeInvoke, AfterInvoke)
+        {
+            protected override Invocation.CommandLineAction? NestCore(Invocation.CommandLineAction? action) => new NativeNestedSynchronousAction(action);
         }
     }
 }

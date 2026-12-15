@@ -82,7 +82,7 @@ public static class DelegateCommandLineAction
 
     private static class Handlers
     {
-        public sealed class DelegateSynchronousCommandLineAction(Action<ParseResult> action) : SynchronousCommandLineAction
+        public sealed class DelegateSynchronousCommandLineAction(Action<ParseResult> action) : NestedSynchronousCommandLineAction(null!)
         {
             public override int Invoke(ParseResult parseResult)
             {
@@ -91,7 +91,7 @@ public static class DelegateCommandLineAction
             }
         }
 
-        public sealed class DelegateAsynchronousCommandLineAction(Func<ParseResult, CancellationToken, Task> func) : AsynchronousCommandLineAction
+        public sealed class DelegateAsynchronousCommandLineAction(Func<ParseResult, CancellationToken, Task> func) : NestedAsynchronousCommandLineAction(null!)
         {
             public override async Task<int> InvokeAsync(ParseResult parseResult, CancellationToken cancellationToken = default)
             {
@@ -100,22 +100,28 @@ public static class DelegateCommandLineAction
             }
         }
 
-        public sealed class DelegateNestedAsynchronousCommandLineAction(Func<ParseResult, CancellationToken, Task> func, AsynchronousCommandLineAction action) : NestedAsynchronousCommandLineAction(action)
+        public sealed class DelegateNestedAsynchronousCommandLineAction(Func<ParseResult, CancellationToken, Task> func, CommandLineAction? action) : NestedAsynchronousCommandLineAction(action)
         {
             public override async Task<int> InvokeAsync(ParseResult parseResult, CancellationToken cancellationToken = default)
             {
                 await func(parseResult, cancellationToken).ConfigureAwait(false);
                 return await base.InvokeAsync(parseResult, cancellationToken).ConfigureAwait(false);
             }
+
+            protected override CommandLineAction? NestCore(CommandLineAction? action) => new DelegateNestedAsynchronousCommandLineAction(func, action);
         }
 
-        public sealed class DelegateNestedSynchronousCommandLineAction(Action<ParseResult> action, SynchronousCommandLineAction commandLineAction) : NestedSynchronousCommandLineAction(commandLineAction)
+        public sealed class DelegateNestedSynchronousCommandLineAction(Action<ParseResult> action, CommandLineAction? commandLineAction) : NestedSynchronousCommandLineAction(commandLineAction)
         {
+            private readonly Action<ParseResult> action = action;
+
             public override int Invoke(ParseResult parseResult)
             {
-                action(parseResult);
+                this.action(parseResult);
                 return base.Invoke(parseResult);
             }
+
+            protected override CommandLineAction? NestCore(CommandLineAction? action) => new DelegateNestedSynchronousCommandLineAction(this.action, action);
         }
     }
 }
