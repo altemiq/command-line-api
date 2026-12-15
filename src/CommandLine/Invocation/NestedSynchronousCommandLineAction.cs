@@ -58,7 +58,7 @@ public class NestedSynchronousCommandLineAction(CommandLineAction? action) : Syn
         {
             if (action is SynchronousCommandLineAction synchronous)
             {
-                synchronous.Invoke(parseResult);
+                return synchronous.Invoke(parseResult);
             }
 
             if (action is AsynchronousCommandLineAction)

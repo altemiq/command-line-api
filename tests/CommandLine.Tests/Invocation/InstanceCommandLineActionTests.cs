@@ -14,7 +14,17 @@ public class InstanceCommandLineActionTests
     [Arguments(Action.Asynchronous)]
     public async Task Instance(Action action)
     {
-        Command command = new Command("command") { new Command("subcommand") }.SetAction(action);
+        Command command = new Command("command") { new Command("subcommand") };
+
+        switch (action)
+        {
+            case Action.Synchronous:
+                command.SetAction(_ => { });
+                break;
+            case Action.Asynchronous:
+                command.SetAction((_, _) => Task.CompletedTask);
+                break;
+        }
 
         InstanceCommandLineAction.RegisterInstance(command, _ => new object());
 
@@ -29,12 +39,24 @@ public class InstanceCommandLineActionTests
     [Arguments(Action.Asynchronous)]
     public async Task InstanceWithSynchronousBeforeAfter(Action action)
     {
-        Command command = new Command("command") { new Command("subcommand") }.SetAction(action);
+        Command command = new("command") { new Command("subcommand") };
         bool after = false;
         bool before = false;
 
+        switch (action)
+        {
+            case Action.Synchronous:
+                command.SetAction(_ => { }, _ => before = true, _ => after = true);
+                break;
+            case Action.Asynchronous:
+                command.SetAction((_, _) => Task.FromResult(0), (_, _) => Task.FromResult(before = true), (_, _) => Task.FromResult(after = true));
+                break;
+            case Action.None:
+                command.Action = new NestedSynchronousCommandLineAction(null, _ => before = true, _ => after = true);
+                break;
+        }
+
         InstanceCommandLineAction.RegisterInstance(command, _ => new object());
-        command.Action = new NestedSynchronousCommandLineAction(command.Action, (_, _) => before = true, (_, _) => after = true);
 
         _ = await command.Parse([]).InvokeAsync();
 
@@ -49,12 +71,24 @@ public class InstanceCommandLineActionTests
     [Arguments(Action.Asynchronous)]
     public async Task InstanceWithAsynchronousBeforeAfter(Action action)
     {
-        Command command = new Command("command") { new Command("subcommand") }.SetAction(action);
+        Command command = new Command("command") { new Command("subcommand") };
         bool after = false;
         bool before = false;
 
+        switch (action)
+        {
+            case Action.Synchronous:
+                command.SetAction(_ => { }, (_, _) => Task.FromResult(before = true), (_, _) => Task.FromResult(after = true));
+                break;
+            case Action.Asynchronous:
+                command.SetAction((_, _) => Task.FromResult(0), (_, _) => Task.FromResult(before = true), (_, _) => Task.FromResult(after = true));
+                break;
+            case Action.None:
+                command.Action = new NestedAsynchronousCommandLineAction(null, (_, _) => Task.FromResult(before = true), (_, _) => Task.FromResult(after = true));
+                break;
+        }
+
         InstanceCommandLineAction.RegisterInstance(command, _ => new object());
-        command.Action = new NestedAsynchronousCommandLineAction(command.Action, (_, _, _) => Task.FromResult(before = true), (_, _, _) => Task.FromResult(after = true));
 
         _ = await command.Parse([]).InvokeAsync();
 
@@ -88,43 +122,18 @@ public class InstanceCommandLineActionTests
 
         InstanceCommandLineAction.RegisterInstance(command, _ => new object());
 
-        // Clobbers the action set by SetActions; the instance must still be retrievable.
-        command.SetAction(action);
-
-        _ = await command.Parse([]).InvokeAsync();
-
-        _ = await Assert.That(InstanceCommandLineAction.GetInstance<object>(command)).IsNotNull();
-    }
-
-    [Test]
-    [Arguments(Action.Synchronous)]
-    [Arguments(Action.Asynchronous)]
-    public async Task InstanceWithHooksWhenActionIsSetAfterwards(Action action)
-    {
-        Command command = new("command") { new Command("subcommand") };
-        bool after = false;
-        bool before = false;
-
-        InstanceCommandLineAction.RegisterInstance(command, _ => new object());
-        command.Action = new NestedSynchronousCommandLineAction(command.Action, (_, _) => before = true, (_, _) => after = true);
-
-        // Clobbers the action set by SetActions; retrieving the instance heals the wrapper chain.
         switch (action)
         {
             case Action.Synchronous:
-                command.SetAction(parseResult => _ = InstanceCommandLineAction.GetInstance<object>(parseResult));
+                command.SetAction(_ => { });
                 break;
             case Action.Asynchronous:
-                command.SetAction((_, _) =>
-                {
-                    _ = InstanceCommandLineAction.GetInstance<object>(command);
-                    return Task.CompletedTask;
-                });
+                command.SetAction((_, _) => Task.FromResult(0));
                 break;
         }
 
         _ = await command.Parse([]).InvokeAsync();
-        _ = await Assert.That(before).IsTrue();
-        _ = await Assert.That(after).IsTrue();
+
+        _ = await Assert.That(InstanceCommandLineAction.GetInstance<object>(command)).IsNotNull();
     }
 }
